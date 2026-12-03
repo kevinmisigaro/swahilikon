@@ -1,46 +1,47 @@
 import Image from "next/image";
 import Link from "next/link";
-import { Badge } from "@/components/ui/Badge";
 import { formatEventDate } from "@/lib/utils";
 import type { EventRow } from "@/lib/data/events";
 
 export function EventCard({ event }: { event: EventRow }) {
+  const upcoming = event.status === "upcoming";
   return (
     <Link
       href={`/events/${event.slug}`}
-      className="comic-panel motion-safe-wiggle group block overflow-hidden rounded-2xl bg-white transition-transform duration-150"
+      className="group flex flex-col overflow-hidden rounded-[22px] border-2 border-ink bg-white text-ink no-underline transition-transform duration-150 hover:-translate-y-1"
     >
-      <div className="relative h-48 w-full overflow-hidden border-b-4 border-comic-black">
+      <div className="relative h-48 w-full overflow-hidden border-b-[3px] border-ink bg-ink">
         {event.cover_image ? (
           <Image
             src={event.cover_image}
-            alt={event.title}
+            alt=""
             fill
             className="object-cover transition-transform duration-300 group-hover:scale-105"
             sizes="(min-width: 768px) 400px, 100vw"
           />
         ) : (
-          <div className="halftone flex h-full w-full items-center justify-center bg-sky-blue/20">
-            <span className="font-display text-3xl text-comic-black/40">SKC</span>
+          <div className="skc-dots flex h-full w-full items-center justify-center bg-cream">
+            <span className="font-comic text-4xl">SKC</span>
           </div>
         )}
-        <div className="absolute top-3 left-3">
-          <Badge tone={event.status === "upcoming" ? "upcoming" : "past"}>
-            {event.status}
-          </Badge>
-        </div>
       </div>
-      <div className="p-5">
-        <h3 className="font-display text-2xl text-comic-black">{event.title}</h3>
-        <p className="mt-1 text-sm font-semibold text-comic-red">
-          {formatEventDate(event.event_date)}
-        </p>
-        <p className="mt-2 line-clamp-2 text-sm text-comic-black/70">
-          {event.description}
-        </p>
-        <p className="mt-3 text-xs font-bold tracking-wide text-comic-black/50 uppercase">
-          {event.venue}
-        </p>
+      <div className={`border-b-[3px] border-ink px-5 py-4 ${upcoming ? "bg-sun text-ink" : "bg-ink text-cream"}`}>
+        <div className="text-xs font-extrabold tracking-[0.1em]">{upcoming ? "UPCOMING" : "PAST EDITION"}</div>
+        <h3 className="font-comic m-0 mt-1 text-[28px] leading-[1.05]">{event.title}</h3>
+      </div>
+      <div className="flex flex-1 flex-col gap-2 p-5 text-[15px]">
+        <div className="flex justify-between gap-2">
+          <span>Date</span>
+          <strong>{formatEventDate(event.event_date)}</strong>
+        </div>
+        <div className="flex justify-between gap-2">
+          <span>Where</span>
+          <strong className="text-right">{event.venue}</strong>
+        </div>
+        <p className="m-0 mt-1 line-clamp-2 text-sm leading-normal">{event.description}</p>
+        <span className="mt-auto pt-2 font-extrabold">
+          {upcoming ? "Schedule and tickets →" : "Relive it →"}
+        </span>
       </div>
     </Link>
   );
