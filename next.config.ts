@@ -14,6 +14,12 @@ const nextConfig: NextConfig = {
   // (live referral codes, live auth), so plain request-time rendering is
   // the better default here.
   images: {
+    // Serve images as-is instead of through Vercel Image Optimization. The
+    // project hit its optimization quota, and Vercel then answers every new
+    // /_next/image request with 402 OPTIMIZED_IMAGE_REQUEST_PAYMENT_REQUIRED,
+    // leaving photos blank. The files in public/images are already
+    // web-sized JPGs, so serving them directly is fine.
+    unoptimized: true,
     remotePatterns: supabaseHostname
       ? [
           {
