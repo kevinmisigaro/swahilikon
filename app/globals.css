@@ -26,6 +26,17 @@
   --color-background: var(--background);
   --color-foreground: var(--foreground);
 
+  /* Redesign palette + fonts (home page, footer) */
+  --color-ink: #15151a;
+  --color-cream: #fff7e8;
+  --color-sun: #f7b500;
+  --color-brick: #b8261c;
+  --color-teal: #0e7c86;
+  --color-cobalt: #1c6fd1;
+  --color-leaf: #2f9e44;
+  --font-comic: var(--font-luckiest), "Luckiest Guy", sans-serif;
+  --font-body: var(--font-inter), Inter, sans-serif;
+
   --font-display: var(--font-bangers);
   --font-sans: var(--font-poppins);
 }
@@ -211,4 +222,46 @@ h3,
     var(--color-comic-red) 0deg 6deg,
     var(--color-action-orange) 6deg 12deg
   );
+}
+
+/* Redesign: soft ink dot grid behind the home hero */
+.skc-dots {
+  background-image: radial-gradient(#15151a22 1.5px, transparent 1.6px);
+  background-size: 14px 14px;
+}
+
+/* Redesign scope: Inter body, Luckiest Guy only where .font-comic is set */
+.skc-redesign,
+.skc-redesign h1,
+.skc-redesign h2,
+.skc-redesign h3 {
+  font-family: var(--font-body);
+  letter-spacing: normal;
+}
+
+.skc-redesign .font-comic,
+.skc-redesign .font-display {
+  font-family: var(--font-comic);
+  font-weight: 400;
+  letter-spacing: normal;
+}
+
+/* Inside redesigned pages, the older shared components (forms, dashboards)
+   pick up the new palette by remapping the original colour tokens. */
+.skc-redesign {
+  --color-comic-red: #b8261c;
+  --color-sky-blue: #1c6fd1;
+  --color-hero-green: #2f9e44;
+  --color-golden-orange: #f7b500;
+  --color-action-orange: #b8261c;
+  --color-comic-black: #15151a;
+  --color-warm-white: #fff7e8;
+}
+
+.skc-redesign .comic-panel {
+  border-radius: 18px;
+}
+
+.skc-redesign a:not([class*="no-underline"]):hover {
+  text-decoration-thickness: 3px;
 }

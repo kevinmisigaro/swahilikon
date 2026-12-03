@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Bangers, Poppins } from "next/font/google";
+import { Bangers, Inter, Luckiest_Guy, Poppins } from "next/font/google";
 import "./globals.css";
 
 const bangers = Bangers({
@@ -11,6 +11,19 @@ const bangers = Bangers({
 const poppins = Poppins({
   variable: "--font-poppins",
   weight: ["400", "500", "600", "700"],
+  subsets: ["latin"],
+});
+
+// Redesign fonts (home page + footer): chunky comic display + clean body.
+const luckiest = Luckiest_Guy({
+  variable: "--font-luckiest",
+  weight: "400",
+  subsets: ["latin"],
+});
+
+const inter = Inter({
+  variable: "--font-inter",
+  weight: ["400", "600", "700", "800"],
   subsets: ["latin"],
 });
 
@@ -27,7 +40,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${bangers.variable} ${poppins.variable} h-full antialiased`}
+      className={`${bangers.variable} ${poppins.variable} ${luckiest.variable} ${inter.variable} h-full antialiased`}
     >
       <body className="bg-grain flex min-h-full flex-col bg-warm-white text-comic-black">
         {children}

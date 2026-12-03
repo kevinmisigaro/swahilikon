@@ -11,18 +11,18 @@ export function GalleryGrid({
 }) {
   const shown = limit ? images.slice(0, limit) : images;
   return (
-    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
+    <div className="grid grid-cols-[repeat(auto-fill,minmax(200px,1fr))] gap-3.5">
       {shown.map((src, i) => (
         <div
           key={src}
-          className="comic-panel-sm relative aspect-square overflow-hidden rounded-2xl bg-comic-black/5"
+          className="relative aspect-[4/5] overflow-hidden rounded-[14px] border-[3px] border-ink bg-white"
         >
           <Image
             src={src}
-            alt={`${altPrefix} — photo ${i + 1}`}
+            alt={`${altPrefix}, photo ${i + 1}`}
             fill
             className="object-cover transition-transform duration-300 hover:scale-105"
-            sizes="(min-width: 768px) 25vw, 50vw"
+            sizes="(min-width: 1280px) 240px, (min-width: 768px) 33vw, 50vw"
             loading="lazy"
           />
         </div>

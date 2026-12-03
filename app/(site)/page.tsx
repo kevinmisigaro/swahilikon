@@ -1,325 +1,353 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, UserCircle } from "lucide-react";
-import { ComicButton } from "@/components/ui/ComicButton";
-import { TierBlock } from "@/components/site/TierBlock";
-import { Countdown } from "@/components/site/Countdown";
-import { getUpcomingEvent, getPastEvents } from "@/lib/data/events";
-import { DEMO_HOMEPAGE_ONLY } from "@/lib/demoMode";
+import { HomeCountdown } from "@/components/site/HomeCountdown";
+import { PartnerSection } from "@/components/site/PartnerSection";
 
-const highlights = [
+// Next convention shown in the hero pill and countdown.
+const NEXT_EVENT = {
+  label: "SKC5 Qualifiers, Sat 17 April 2027, Dar es Salaam",
+  startIso: "2027-04-17T09:00:00+03:00",
+};
+
+const SEASON = [
+  { date: "17 Apr", title: "SKC5 Qualifiers", href: "/events" },
+  { date: "Sat 31 Jul", title: "SKC6 Championship, day and night", href: "/events" },
+  { date: "Sept", title: "Road to Comic Con Africa", href: "/competitions" },
+  { date: "4 Dec", title: "SKC7 Reloaded", href: "/events" },
+];
+
+const WHATS_ON = [
+  { title: "Main Stage", copy: "Cosplay, entertainment and awards.", color: "bg-brick" },
+  { title: "Gaming Zone", copy: "EA SPORTS FC championship and free play.", color: "bg-cobalt" },
   {
-    title: "Creators",
-    copy: "Discover illustrators, animators, cosplayers and studios from across the region.",
-    href: "/explore",
+    title: "Animation Panel Discussion",
+    copy: "Tanzanian animators on the craft and the industry.",
+    color: "bg-teal",
   },
   {
-    title: "Masterclasses",
-    copy: "Hands-on workshops with working creators — topics and dates posted ahead of each event.",
-    href: "/masterclasses",
+    title: "Comic Panel Discussion",
+    copy: "Comic creators on stories, publishing and getting paid.",
+    color: "bg-teal",
   },
+  { title: "Artist Alley", copy: "Artists, comics, collectibles and merch.", color: "bg-sun" },
   {
-    title: "Competitions",
-    copy: "Cosplay, art and gaming competitions with clear rules, eligibility and entry windows.",
+    title: "Family Fan Zone",
+    copy: "Kid's Lab, children's cosplay and family fun.",
+    color: "bg-leaf",
+  },
+];
+
+const FEATURES = [
+  {
     href: "/competitions",
+    eyebrow: "NATIONAL CHAMPIONSHIPS",
+    title: "Cosplay, comics and EA SPORTS FC",
+    copy: "Cosplay: a TZS 1,000,000 prize pool and a trip to Johannesburg. Gaming: a TZS 600,000 prize pool. Comics: TZS 100,000 for the champion, and finalists pitch to publishers. Qualify in April, win in July.",
+    cta: "Enter a championship →",
+    className: "bg-ink text-white shadow-[6px_6px_0_#15151A]",
   },
   {
-    title: "FanZone",
-    copy: "A moderated community space for Anime & Manga, Gaming, Cosplay, Film and African Creators.",
     href: "/fanzone",
+    eyebrow: "SKC FANZONE",
+    title: "Your fandom. Your voice.",
+    copy: "Pitch ideas, vote in fan battles and watch creators bring the winners to life.",
+    cta: "Enter the FanZone →",
+    className: "bg-teal text-white shadow-[6px_6px_0_#15151A]",
+  },
+  {
+    href: "/masterclasses",
+    eyebrow: "ALL YEAR ROUND",
+    title: "Workshops, masterclasses and meetups",
+    copy: "Learn a skill or meet your people every month, not just at the con.",
+    cta: "See what's on →",
+    className: "bg-sun text-ink shadow-[6px_6px_0_#15151A]",
+  },
+  {
+    href: "/my-skc",
+    eyebrow: "FOR ARTISTS AND MAKERS",
+    eyebrowClass: "text-teal",
+    title: "Become a creator",
+    copy: "Make your creator profile in minutes, publish comics, take commissions and sell at Artist Alley. No documents needed.",
+    cta: "Create your profile →",
+    className: "bg-white text-ink shadow-[6px_6px_0_#0E7C86]",
   },
 ];
 
-const pillars = [
-  "COSPLAY",
-  "GAMING",
-  "ARTIST ALLEY",
-  "FANZONE",
-  "INFLUENCER DISCOUNTS",
-  "MASTERCLASSES",
+const BADGES = [
+  { name: "Explorer", how: "Hit 5 event checkpoints", color: "bg-ink" },
+  { name: "Collector", how: "Buy from 3 artists", color: "bg-sun" },
+  { name: "Creator", how: "Finish a masterclass", color: "bg-teal" },
 ];
 
-function shortDate(dateIso: string) {
-  return new Date(dateIso)
-    .toLocaleDateString("en-GB", {
-      weekday: "short",
-      day: "numeric",
-      month: "short",
-      year: "numeric",
-      timeZone: "Africa/Dar_es_Salaam",
-    })
-    .replace(",", "");
-}
+const GALLERY = [
+  {
+    src: "/images/gallery/skc-2026-08-05.jpg",
+    alt: "A cosplayer in a white mask and long white coat posing in front of the rainbow stage curtain",
+    pos: "object-[50%_30%]",
+  },
+  {
+    src: "/images/gallery/skc-2026-08-10.jpg",
+    alt: "Two performers in a choreographed sword fight on the SKC stage",
+    pos: "object-[50%_40%]",
+  },
+  {
+    src: "/images/hero/skc-hero-cosplay.jpg",
+    alt: "A cosplayer with teal hair and a giant prop key posing on stage",
+    pos: "object-[50%_30%]",
+  },
+  {
+    src: "/images/gallery/skc-2026-08-15.jpg",
+    alt: "A host in a printed jacket speaking on stage with contestants beside them",
+    pos: "object-[70%_30%]",
+  },
+];
 
-export default async function HomePage() {
-  const [upcomingEvent, pastEvents] = await Promise.all([
-    getUpcomingEvent(),
-    getPastEvents(),
-  ]);
-  const recapEvent = pastEvents[0];
-  const shortVenue = upcomingEvent.venue.split(",")[0]?.trim() ?? upcomingEvent.venue;
+const btnBase =
+  "inline-block rounded-[14px] border-[3px] border-ink px-6 py-4 text-[17px] font-extrabold text-ink no-underline";
 
+export default function HomePage() {
   return (
-    <div>
+    <div className="skc-redesign bg-cream text-ink">
       {/* Hero */}
-      <section className="skc-speed-lines relative border-b-4 border-comic-black px-4 py-8 md:py-14">
-        <div className="mx-auto max-w-6xl">
-          <div className="comic-panel relative overflow-hidden bg-comic-black">
-            <div className="relative h-[560px] w-full md:h-[640px]">
-              <Image
-                src="/images/hero/skc-hero-comic.jpg"
-                alt="Comic-style illustration of East African cosplayers, a gamer and a superhero over the Dar es Salaam skyline"
-                fill
-                priority
-                className="object-cover object-[60%_center]"
-              />
-              <div className="absolute inset-0 bg-gradient-to-r from-comic-black/85 via-comic-black/40 to-transparent" />
+      <section className="skc-dots border-b-[3px] border-ink">
+        <div className="mx-auto flex max-w-[1280px] flex-wrap items-center gap-12 px-6 py-[72px]">
+          <div className="flex min-w-0 flex-[1_1_520px] flex-col gap-[22px]">
+            <div className="inline-flex self-start rounded-full border-2 border-ink bg-white px-3.5 py-2 text-sm font-bold">
+              Next: {NEXT_EVENT.label}
             </div>
-
-            <div className="skc-caption absolute top-4 left-4 -rotate-2 bg-golden-orange px-3 py-1 text-lg text-comic-black md:top-8 md:left-8 md:text-2xl">
-              Issue #2 · {shortDate(upcomingEvent.event_date)} · {shortVenue}
+            <h1 className="font-comic m-0 text-[clamp(44px,6vw,80px)] leading-none">
+              Your world. Your fandom.{" "}
+              <span className="bg-sun px-[0.15em] [box-decoration-break:clone]">
+                Your convention.
+              </span>
+            </h1>
+            <p className="m-0 max-w-[580px] text-[19px] leading-relaxed">
+              Tanzania&apos;s year-round home for comics, anime, cosplay, gaming and creative
+              careers. Karibu: join free, play all year, meet us at the con.
+            </p>
+            <div className="flex flex-wrap gap-3.5">
+              <Link href="/tickets" className={`${btnBase} bg-sun shadow-[5px_5px_0_#15151A]`}>
+                Tickets from TZS 10,000
+              </Link>
+              <Link href="/my-skc" className={`${btnBase} bg-white`}>
+                Join free with Fan Pass
+              </Link>
             </div>
-
-            <div className="skc-burst animate-skc-pop absolute top-14 -right-2 grid h-28 w-28 place-items-center bg-golden-orange text-center font-display text-comic-black md:top-8 md:right-8 md:h-40 md:w-40">
-              <span className="text-2xl md:text-4xl">KAPOW!</span>
-            </div>
-
-            <div className="absolute inset-x-4 bottom-6 md:inset-x-8 md:bottom-10 md:max-w-2xl">
-              <h1 className="text-outline font-display text-5xl text-white sm:text-6xl md:text-7xl">
-                Your world of <span className="text-comic-red">comics</span>,{" "}
-                <span className="text-sky-blue">gaming</span>,{" "}
-                <span className="text-hero-green">animation</span> &amp;{" "}
-                <span className="text-golden-orange">cosplay!</span>
-              </h1>
-              <p className="mt-4 inline-block -rotate-1 border-[3px] border-comic-black bg-white px-4 py-2 font-sans font-bold text-comic-black md:text-lg">
-                East Africa&apos;s home for the fandom — online, and live in {shortVenue}.
-              </p>
-              <div className="mt-5 flex flex-wrap gap-4">
-                <ComicButton href="/my-skc" variant="red" disabled={DEMO_HOMEPAGE_ONLY}>
-                  Log In!
-                </ComicButton>
-                <ComicButton href="/my-skc" variant="blue" disabled={DEMO_HOMEPAGE_ONLY}>
-                  Free Fan Pass
-                </ComicButton>
-              </div>
+            <HomeCountdown
+              targetIso={NEXT_EVENT.startIso}
+              label="Countdown to SKC5 Qualifiers"
+            />
+          </div>
+          <div className="relative min-w-0 flex-[1_1_420px]">
+            <Image
+              src="/images/hero/skc-hero-main.jpg"
+              alt="A cosplayer with blue hair and a giant prop weapon walking the red carpet at SKC"
+              width={1920}
+              height={1280}
+              priority
+              className="block aspect-[4/3.4] w-full rounded-[20px] border-4 border-ink bg-ink object-cover object-[50%_40%] shadow-[10px_10px_0_#15151A]"
+            />
+            <div className="font-comic absolute -top-[22px] -right-2 rotate-6 rounded-xl border-[3px] border-ink bg-sun px-4 py-2.5 text-[26px] text-ink">
+              KAPOW!
             </div>
           </div>
         </div>
       </section>
 
-      {/* Ticker */}
-      <div className="-rotate-1 border-y-4 border-comic-black bg-comic-black py-3 font-display text-2xl text-white md:text-3xl">
-        <div className="whitespace-nowrap text-center">{pillars.join(" ★ ")}</div>
-      </div>
+      {/* 2027 season strip */}
+      <section aria-label="2027 season" className="bg-ink text-cream">
+        <div className="mx-auto flex max-w-[1280px] flex-wrap justify-between gap-x-8 gap-y-4 px-6 py-7">
+          {SEASON.map((s) => (
+            <Link key={s.title} href={s.href} className="flex-[1_1_200px] text-cream no-underline">
+              <div className="font-comic text-3xl text-sun">{s.date}</div>
+              <div className="text-[15px] font-bold">{s.title}</div>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      {/* What's on */}
+      <section id="whats-on" className="mx-auto flex max-w-[1280px] flex-col gap-8 px-6 py-20">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <h2 className="font-comic m-0 text-5xl leading-[1.05]">What&apos;s on at the convention</h2>
+          <Link href="/events" className="py-3 font-bold text-ink underline">
+            Full programme →
+          </Link>
+        </div>
+        <div className="flex flex-wrap gap-4">
+          {WHATS_ON.map((w) => (
+            <article
+              key={w.title}
+              className="flex-[1_1_300px] overflow-hidden rounded-2xl border-2 border-ink bg-white"
+            >
+              <div className={`h-3 ${w.color}`} />
+              <div className="flex flex-col gap-2 p-5">
+                <h3 className="m-0 text-[19px] font-bold">{w.title}</h3>
+                <p className="m-0 text-[15px] leading-normal">{w.copy}</p>
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      {/* Passes */}
+      <section id="passes" className="border-y-[3px] border-ink bg-sun">
+        <div className="mx-auto flex max-w-[1280px] flex-col gap-7 px-6 py-20">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <h2 className="font-comic m-0 text-5xl leading-[1.05]">
+              Early-bird prices end 31 January
+            </h2>
+            <Link href="/tickets" className="py-3 font-extrabold text-ink underline">
+              How prices change →
+            </Link>
+          </div>
+          <div className="flex flex-wrap items-stretch gap-5">
+            <div className="flex flex-[1_1_280px] flex-col gap-3 rounded-[18px] border-[3px] border-ink bg-ink p-[26px] text-cream shadow-[6px_6px_0_#FFF7E8]">
+              <h3 className="m-0 text-[22px] font-bold">One-day ticket</h3>
+              <div className="font-comic text-[40px] text-sun">From TZS 10,000</div>
+              <p className="m-0 text-[15px] leading-normal">
+                April and December: TZS 10,000 early bird until 31 January 2027, then 12,000, then
+                15,000 in the final month. The July finals: TZS 15,000, then 18,000, then 20,000.
+              </p>
+              <Link
+                href="/tickets"
+                className="mt-auto rounded-xl border-[3px] border-cream bg-sun p-3.5 text-center font-extrabold text-ink no-underline"
+              >
+                Buy at early-bird price
+              </Link>
+            </div>
+            <div className="flex flex-[1_1_280px] flex-col gap-3 rounded-[18px] border-2 border-ink bg-white p-[26px]">
+              <h3 className="m-0 text-[22px] font-bold">Group promo, until 31 Jan</h3>
+              <div className="flex flex-col gap-1.5 text-[17px] font-bold">
+                <div className="flex justify-between text-[13px] font-extrabold">
+                  <span>TZS</span>
+                  <span>Apr and Dec / Jul</span>
+                </div>
+                <div className="flex justify-between border-b-2 border-dashed border-ink pb-1.5">
+                  <span>2 people</span>
+                  <span>18,000 / 27,000</span>
+                </div>
+                <div className="flex justify-between border-b-2 border-dashed border-ink pb-1.5">
+                  <span>3 people</span>
+                  <span>25,500 / 39,000</span>
+                </div>
+                <div className="flex justify-between">
+                  <span>5 people</span>
+                  <span>42,500 / 65,000</span>
+                </div>
+              </div>
+              <Link
+                href="/tickets"
+                className="mt-auto rounded-xl border-[3px] border-ink bg-white p-3.5 text-center font-extrabold text-ink no-underline"
+              >
+                Buy for your crew
+              </Link>
+            </div>
+            <div className="flex flex-[1_1_280px] flex-col gap-3 rounded-[18px] border-2 border-ink bg-white p-[26px]">
+              <div className="flex items-center justify-between">
+                <h3 className="m-0 text-[22px] font-bold">SKC Fan Pass</h3>
+                <span className="rounded-full border-2 border-ink bg-sun px-2.5 py-1.5 text-[13px] font-extrabold text-ink">
+                  FREE FOREVER
+                </span>
+              </div>
+              <p className="m-0 text-[15px] leading-normal">
+                Your SKC membership: Quests, XP, badges and FanZone, with your tickets stored in My
+                SKC. It isn&apos;t an event ticket.
+              </p>
+              <Link
+                href="/my-skc"
+                className="mt-auto rounded-xl border-[3px] border-ink bg-white p-3.5 text-center font-extrabold text-ink no-underline"
+              >
+                Claim your Fan Pass
+              </Link>
+            </div>
+          </div>
+          <p className="m-0 text-[15px] font-semibold">
+            Students with a student ID pay the early-bird price all season: TZS 10,000 in April and
+            December, TZS 15,000 in July. Have an influencer code? Get 10% off at checkout. Pay with
+            mobile money or card.
+          </p>
+        </div>
+      </section>
+
+      {/* Feature cards */}
+      <section className="mx-auto flex max-w-[1280px] flex-wrap gap-6 px-6 py-20">
+        {FEATURES.map((f) => (
+          <Link
+            key={f.title}
+            href={f.href}
+            className={`flex flex-[1_1_340px] flex-col gap-2.5 rounded-[20px] border-[3px] border-ink p-7 no-underline transition-transform duration-150 hover:-translate-y-0.5 ${f.className}`}
+          >
+            <span className={`text-[13px] font-extrabold tracking-[0.1em] ${f.eyebrowClass ?? ""}`}>
+              {f.eyebrow}
+            </span>
+            <span className="font-comic text-4xl leading-[1.05]">{f.title}</span>
+            <span className="text-base leading-normal">{f.copy}</span>
+            <span className="mt-1.5 font-extrabold">{f.cta}</span>
+          </Link>
+        ))}
+      </section>
+
+      {/* Play SKC all year */}
+      <section className="border-y-[3px] border-ink bg-white">
+        <div className="mx-auto flex max-w-[1280px] flex-wrap items-center gap-10 px-6 py-20">
+          <div className="flex flex-[1_1_440px] flex-col gap-[18px]">
+            <h2 className="font-comic m-0 text-5xl leading-[1.05]">Play SKC all year</h2>
+            <p className="m-0 text-lg leading-relaxed">
+              Complete SKC Quests online and at event checkpoints, earn XP and badges, and keep your
+              whole SKC history in one place. No app store needed.
+            </p>
+            <div className="flex flex-wrap gap-3">
+              <Link
+                href="/quest"
+                className="rounded-xl bg-ink px-5 py-3.5 font-extrabold text-cream no-underline"
+              >
+                Start your Quest
+              </Link>
+              <span className="self-center text-sm font-semibold">
+                Works on any phone, add it to your home screen
+              </span>
+            </div>
+          </div>
+          <div className="flex flex-[1_1_440px] flex-wrap gap-3.5">
+            {BADGES.map((b) => (
+              <div
+                key={b.name}
+                className="flex-[1_1_120px] rounded-2xl border-2 border-ink bg-cream p-[18px] text-center"
+              >
+                <div className={`mx-auto mb-2.5 h-16 w-16 rounded-full border-[3px] border-ink ${b.color}`} />
+                <div className="font-extrabold">{b.name}</div>
+                <div className="text-[13px]">{b.how}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
 
       {/* Previously on SKC */}
-      {recapEvent && (
-        <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
-          <h2 className="font-display mb-8 text-5xl text-comic-black md:text-7xl">
-            Previously on SKC…
-          </h2>
-          <div className="grid gap-6 md:grid-cols-3">
-            <div className="halftone comic-panel bg-sky-blue p-6 md:col-span-2">
-              <p className="text-2xl font-bold text-comic-black">
-                {recapEvent.title} was nothing short of{" "}
-                <span className="font-display text-4xl text-comic-red">legendary.</span>{" "}
-                {recapEvent.description}
-              </p>
-            </div>
-            <div className="comic-panel -rotate-1 bg-golden-orange p-6 text-comic-black">
-              <h3 className="font-display text-3xl">Cosplay Unleashed</h3>
-              <p className="mt-2 font-bold">Craft, performance, accuracy</p>
-            </div>
-            <div className="comic-panel rotate-1 bg-comic-red p-6 text-white">
-              <h3 className="font-display text-3xl">Center Stage</h3>
-              <p className="mt-2 font-bold">Showdowns &amp; performances</p>
-            </div>
-            <div className="comic-panel -rotate-1 bg-hero-green p-6 text-white">
-              <h3 className="font-display text-3xl">Creators Celebrated</h3>
-              <p className="mt-2 font-bold">Recognition that matters</p>
-            </div>
-            {DEMO_HOMEPAGE_ONLY ? (
-              <div className="comic-panel rotate-1 bg-white p-6 opacity-50" aria-disabled="true">
-                <h3 className="font-display text-3xl text-comic-red/40">
-                  Relive the gallery →
-                </h3>
-                <p className="mt-2 font-bold text-comic-black/40">
-                  Every corner packed with energy
-                </p>
-              </div>
-            ) : (
-              <Link
-                href="/past-events"
-                className="comic-panel motion-safe-wiggle rotate-1 block bg-white p-6 transition-transform duration-150"
-              >
-                <h3 className="font-display text-3xl text-comic-red">Relive the gallery →</h3>
-                <p className="mt-2 font-bold text-comic-black">
-                  Every corner packed with energy
-                </p>
-              </Link>
-            )}
-          </div>
-        </section>
-      )}
-
-      {/* Referral strip */}
-      <section className="halftone border-b-4 border-comic-black bg-golden-orange/15">
-        <div className="mx-auto flex max-w-6xl flex-col items-center gap-4 px-4 py-8 text-center sm:flex-row sm:justify-between sm:px-6 sm:text-left">
-          <div className="flex items-center gap-3">
-            <span className="comic-panel-sm flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-comic-black text-white">
-              <UserCircle size={22} />
-            </span>
-            <p className="font-sans text-base font-semibold text-comic-black">
-              Sign in to manage your SKC profile and track your Quest progress
-              for {upcomingEvent.title}.
-            </p>
-          </div>
-          <ComicButton
-            href="/my-skc"
-            variant="black"
-            className="shrink-0"
-            disabled={DEMO_HOMEPAGE_ONLY}
-          >
-            Log In <ArrowRight size={18} />
-          </ComicButton>
+      <section className="mx-auto flex max-w-[1280px] flex-col gap-7 px-6 py-20">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <h2 className="font-comic m-0 text-5xl leading-[1.05]">Previously on SKC…</h2>
+          <Link href="/past-events" className="py-3 font-bold text-ink underline">
+            Past events gallery →
+          </Link>
+        </div>
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(240px,1fr))] gap-4">
+          {GALLERY.map((g) => (
+            <Image
+              key={g.src}
+              src={g.src}
+              alt={g.alt}
+              width={800}
+              height={1000}
+              sizes="(min-width: 1280px) 300px, (min-width: 768px) 50vw, 100vw"
+              className={`block aspect-[4/5] w-full rounded-[14px] border-[3px] border-ink bg-white object-cover ${g.pos}`}
+            />
+          ))}
         </div>
       </section>
 
-      {/* Built for the whole fandom */}
-      <section className="halftone border-y-4 border-comic-black bg-golden-orange py-16">
-        <div className="mx-auto max-w-6xl px-4 sm:px-6">
-          <h2 className="font-display mb-8 text-5xl text-comic-black md:text-7xl">
-            Built for the whole fandom
-          </h2>
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {highlights.map(({ title, copy, href }, i) => {
-              const cardContent = (
-                <>
-                  <div className="mb-3 inline-block border-[3px] border-comic-black bg-comic-black px-2 font-display text-white">
-                    #{i + 1}
-                  </div>
-                  <h3 className="font-display text-3xl text-comic-black">{title}</h3>
-                  <p className="mt-2 text-comic-black">{copy}</p>
-                </>
-              );
-
-              if (DEMO_HOMEPAGE_ONLY) {
-                return (
-                  <div
-                    key={title}
-                    className="comic-panel bg-white p-5 opacity-50"
-                    aria-disabled="true"
-                  >
-                    {cardContent}
-                  </div>
-                );
-              }
-
-              return (
-                <Link
-                  key={title}
-                  href={href}
-                  className="comic-panel motion-safe-wiggle block bg-white p-5 transition-transform duration-150"
-                >
-                  {cardContent}
-                </Link>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-
-      {/* Access tiers */}
-      <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
-        <h2 className="font-display mb-2 text-5xl text-comic-black md:text-7xl">
-          Three ways in
-        </h2>
-        <p className="mb-8 text-lg font-bold text-comic-black">
-          One paid ticket, two free community passes.
-        </p>
-        <div className="grid gap-8 md:grid-cols-3">
-          <TierBlock
-            color="green"
-            label="FREE"
-            title="SKC Fan Pass"
-            description="Track Quest progress and earn your Explorer badge."
-            href="/my-skc"
-            cta="Claim it"
-            disabled={DEMO_HOMEPAGE_ONLY}
-          />
-          <TierBlock
-            color="red"
-            label="ACCOUNT"
-            title="Log In"
-            description="Manage your SKC profile and keep your Quest progress synced."
-            href="/my-skc"
-            cta="Log in"
-            disabled={DEMO_HOMEPAGE_ONLY}
-          />
-          <TierBlock
-            color="orange"
-            label="QUEST"
-            title="Guest Pass"
-            description="Complete checkpoints at the event for your Explorer badge."
-            href="/my-skc"
-            cta="Learn more"
-            disabled={DEMO_HOMEPAGE_ONLY}
-          />
-        </div>
-      </section>
-
-      {/* Countdown */}
-      <section className="border-y-4 border-comic-black bg-comic-black px-4 py-16 text-center sm:px-6">
-        <div className="mx-auto max-w-5xl">
-          <h2 className="text-outline font-display mb-2 text-5xl text-golden-orange md:text-7xl">
-            {upcomingEvent.title}
-          </h2>
-          <p className="mb-10 font-bold text-white">
-            {shortDate(upcomingEvent.event_date)} · {upcomingEvent.venue} · venue &amp; time TBC
-          </p>
-          <Countdown targetIso={`${upcomingEvent.event_date}T00:00:00+03:00`} />
-        </div>
-      </section>
-
-      {/* Venue */}
-      <section className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
-        <div className="text-center">
-          <p className="font-display text-sm tracking-[0.3em] text-comic-black/50 uppercase">
-            Where to find us
-          </p>
-          <h2 className="font-display mt-2 bg-gradient-to-r from-comic-red to-golden-orange bg-clip-text text-4xl text-transparent sm:text-5xl">
-            {upcomingEvent.venue}
-          </h2>
-          <p className="mt-2 text-comic-black/60">Exact venue details to be confirmed.</p>
-        </div>
-        <div className="comic-panel mt-8 overflow-hidden rounded-2xl">
-          <iframe
-            title="Map of Dar es Salaam, Tanzania"
-            src="https://www.openstreetmap.org/export/embed.html?bbox=39.15%2C-6.90%2C39.35%2C-6.70&layer=mapnik"
-            className="h-80 w-full grayscale sm:h-96"
-            loading="lazy"
-          />
-        </div>
-      </section>
-
-      {/* Fan Pass CTA */}
-      <section className="mx-auto max-w-4xl px-4 py-20 text-center sm:px-6">
-        <div className="halftone comic-panel -rotate-1 bg-sky-blue p-10">
-          <h2 className="font-display text-5xl text-comic-black md:text-6xl">
-            Get your free Fan Pass!
-          </h2>
-          <p className="mx-auto mt-4 max-w-xl text-lg font-bold text-comic-black">
-            Free, forever. Track your Quest progress, XP and Explorer badge —
-            no payment, ever.
-          </p>
-          <div className="mt-8 flex justify-center">
-            <ComicButton href="/my-skc" variant="red" disabled={DEMO_HOMEPAGE_ONLY}>
-              Claim your Fan Pass
-            </ComicButton>
-          </div>
-        </div>
-      </section>
-
+      <PartnerSection />
     </div>
   );
 }
